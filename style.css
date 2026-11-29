@@ -1,0 +1,26 @@
+:root { --bg: rgb(244,245,248); --card: rgb(255,255,255); --line: rgb(200,202,212); --text: rgb(24,24,30); --muted: rgb(88,90,104); --brand: rgb(0,99,204); --good: rgb(21,128,61); --bad: rgb(185,28,28) }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: rgb(16,16,20); --card: rgb(27,27,34); --line: rgb(52,52,63); --text: rgb(236,236,242); --muted: rgb(160,160,174); --brand: rgb(77,166,255); --good: rgb(48,209,88); --bad: rgb(255,105,97) }
+}
+* { box-sizing: border-box; margin: 0; padding: 0 }
+body { background: var(--bg); color: var(--text); font: 1rem/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; -webkit-text-size-adjust: 100%;
+  padding: calc(env(safe-area-inset-top) + 1rem) calc(env(safe-area-inset-right) + 1rem) calc(env(safe-area-inset-bottom) + 1rem) calc(env(safe-area-inset-left) + 1rem) }
+main { max-width: 36rem; margin: 0 auto; display: flex; flex-direction: column; gap: .75rem }
+h1 { font-size: 1.4rem }
+h2 { font-size: 1rem; margin-top: .5rem }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem }
+.muted { color: var(--muted); font-size: .875rem }
+.good { color: var(--good) }
+.bad { color: var(--bad) }
+button { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: .875rem; padding: .75rem 1rem; min-height: 3rem; width: 100%; text-align: left; touch-action: manipulation; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer }
+button b { display: block }
+button.main { background: rgb(0,99,204); border-color: rgb(0,99,204); color: white; text-align: center; font-weight: 600 }
+button:disabled { opacity: .55; cursor: default }
+button.picked { border: 2px solid var(--brand) }
+button.right { border: 2px solid var(--good); color: var(--good); font-weight: 600; opacity: 1 }
+button.wrong { border: 2px solid var(--bad); color: var(--bad); font-weight: 600; opacity: 1 }
+button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px }
+.row { display: flex; gap: .75rem; justify-content: space-between; align-items: center }
+.clock { font-size: 1.75rem; font-variant-numeric: tabular-nums; white-space: nowrap }
+.stack { display: flex; flex-direction: column; gap: .5rem }
+.question { font-size: 1.15rem; white-space: pre-wrap; overflow-wrap: anywhere }
