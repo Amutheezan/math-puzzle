@@ -158,6 +158,8 @@ const view = document.getElementById('view');
 let game = null;      // null: the first page; else { kind, mode, day, set, result, seconds, idx, startIdx, start, revealed, finished, chosen, why }
 let timer = 0, notice = '';
 
+// The drifting pieces only show where no clock is running.
+function calm(yes) { document.getElementById('sky').hidden = !yes; }
 function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
 function button(text, cls, act) { const b = el('button', text, cls); b.type = 'button'; b.onclick = act; return b; }
 function show(...parts) { view.replaceChildren(...parts.filter(Boolean)); }
@@ -170,8 +172,21 @@ function dailySaved(day) {
 }
 const answered = d => d.result.filter(r => r >= 0).length;
 
+// A past or running day as the season's challenges count it.
+function seasonDay(date) {
+  const d = dailySaved(dayKey(date));
+  if (!d || !answered(d)) return null;
+  const rightAt = levels => d.set.filter((p, i) => levels.includes(p.l) && d.result[i] === 1).length;
+  const complete = answered(d) === d.set.length, easy = d.set.filter(p => p.l === 0).length;
+  return { right: rightAt([0, 1, 2, 3]), hard: rightAt([2, 3]), complete: complete, passed: complete && tally(d.set, d.result, d.seconds).score >= PASS - 1e-9,
+    clean: complete && d.set.every((p, i) => overOf(p.l, d.seconds[i]) === 0), easy: easy > 0 && rightAt([0]) === easy };
+}
+// Today's theme is put on the page; returns what the season card shows.
+function season() { const now = Season.of(new Date(), seasonDay); Season.wear(now); return now; }
+function title(now) { const h = el('h1', undefined, 'title'); h.append(Season.emblem(now.theme.e, 'emblem'), el('span', T.app)); return h; }
+
 function home() {
-  clearInterval(timer); game = null; toTop('home');
+  clearInterval(timer); game = null; toTop('home'); calm(true);
   const day = dayKey(new Date()), saved = dailySaved(day);
   const total = saved ? saved.set.length : countFor(day).reduce((a, b) => a + b), done = saved ? answered(saved) : 0;
   const card = el('div', undefined, 'card');
@@ -197,7 +212,8 @@ function home() {
     }
     startDaily();
   });
-  show(el('h1', T.app), install, notice ? el('p', notice, 'card bad') : null, card, daily, el('p', T.rating + ratingText(0), 'muted'),
+  const now = season();
+  show(title(now), install, notice ? el('p', notice, 'card bad') : null, card, daily, el('p', T.rating + ratingText(0), 'muted'), Season.card(now),
     el('h2', T.practice), ...modes, button(T.test, '', startTest), past.length ? el('h2', T.history) : null, ...past,
     syncCard, el('p', Sync.state() === 'off' || Sync.state() === 'out' ? T.privacy : T.privacySync, 'muted'));
   notice = '';
@@ -276,6 +292,7 @@ function render() {
   clearInterval(timer); keyed = {};
   const t = tally(game.set, game.result, game.seconds), right = game.result.filter(r => r === 1).length;
   const note = game.kind === 'test' ? T.testNote : game.kind === 'practice' ? T.practiceNote : '';
+  calm(game.finished);
   if (game.finished) {
     toTop('result');
     const good = game.kind === 'practice' || t.score >= PASS - 1e-9, c = el('div', undefined, 'card');
@@ -288,7 +305,7 @@ function render() {
     if (game.kind === 'daily') c.append(el('p', T.tomorrow, 'muted'));
     const back = button(T.back, 'main', home);
     keyed = { Escape: back };
-    show(c, note ? el('p', note, 'muted') : null, back);
+    show(c, note ? el('p', note, 'muted') : null, game.kind === 'daily' ? Season.card(season()) : null, back);
     back.focus({ preventScroll: true });
     return;
   }

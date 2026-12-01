@@ -24,3 +24,36 @@ button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px }
 .clock { font-size: 1.75rem; font-variant-numeric: tabular-nums; white-space: nowrap }
 .stack { display: flex; flex-direction: column; gap: .5rem }
 .question { font-size: 1.15rem; white-space: pre-wrap; overflow-wrap: anywhere }
+
+/* The seasons (season.js sets the colours): a tinted page, a drifting picture and the challenges. */
+.season { --brand: var(--sk); --ink: white; --bg: var(--l2) }
+.season body { background: linear-gradient(170deg, var(--l1), var(--l2)) fixed; min-height: 100vh }
+@media (prefers-color-scheme: dark) {
+  .season { --brand: var(--sa); --ink: rgb(11,16,32); --bg: var(--d1) }
+  .season body { background: linear-gradient(170deg, var(--d1), var(--d2)) fixed }
+}
+.season button.main { background: var(--brand); border-color: var(--brand); color: var(--ink) }
+#sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; color: var(--brand) }
+#sky[hidden] { display: none }
+#sky i { position: absolute; top: 0; bottom: 0; animation: fall linear infinite }
+#sky svg { position: absolute; opacity: .35 }
+#sky.rise i { animation-name: rise }
+@keyframes fall { from { transform: translateY(-100%) } to { transform: translateY(100%) } }
+@keyframes rise { from { transform: translateY(100%) } to { transform: translateY(-100%) } }
+.emblem { width: 2rem; height: 2rem; flex: none; color: var(--brand) }
+.title { display: flex; align-items: center; gap: .5rem }
+.season-card { display: flex; flex-direction: column; gap: .875rem; border-color: var(--brand) }
+.season-head { display: flex; align-items: center; gap: .75rem }
+.season-head h2 { margin: 0 }
+.goal { display: flex; align-items: center; gap: .75rem }
+.goal > div { flex: 1; min-width: 0 }
+.goal .row span { white-space: nowrap; font-variant-numeric: tabular-nums }
+.badge { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; border: 2px solid var(--brand); color: var(--brand); display: grid; place-items: center }
+.badge svg { width: 1.5rem; height: 1.5rem }
+.goal.done .badge { background: var(--brand); color: var(--ink) }
+progress { display: block; width: 100%; height: .375rem; margin-top: .25rem; border: 0; border-radius: 1rem; overflow: hidden; background: var(--line); -webkit-appearance: none; appearance: none }
+progress::-webkit-progress-bar { background: var(--line) }
+progress::-webkit-progress-value { background: var(--brand) }
+progress::-moz-progress-bar { background: var(--brand) }
+@media (prefers-reduced-motion: reduce) { #sky i { animation: none } }
+@media (forced-colors: active) { #sky { display: none } .season body { background: Canvas } }
