@@ -1,5 +1,5 @@
 // The seasons of the web app: a theme for every month and for New Year, Christmas, Diwali and Thanksgiving, each with
-// three challenges. The same themes, dates and goals as the Desktop Widgets card (src/DesktopWidgetsMathSeason.cs,
+// three challenges. The same themes, dates and goals as the Desktop Widgets card (src/MathSeason.cs,
 // src/SeasonalIcons.cs and SEASONS in src/DesktopWidgetsPage.cs): change them together.
 'use strict';
 
