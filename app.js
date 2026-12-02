@@ -9,6 +9,7 @@ const T = {
   install: 'To put Math Puzzle on your home screen: tap Share, then Add to Home Screen. Add it before you play: the icon keeps its own scores.',
   iconStyle: 'Icon style', iconStyles: ['Plain', 'Detailed', 'Soft', 'Glass'],
   iconStyleNote: 'Changes the icon of this page. For your home screen, choose the style first, then tap Share, then Add to Home Screen.',
+  iconStyleInstalled: 'An app already on the home screen keeps its icon: iPhone cannot change it. To use a new style, delete the app from the home screen, open this page in Safari, choose the style, then add it again.',
   today: 'Today’s quiz', start: 'Start today’s quiz', resume: 'Resume today’s quiz', see: 'See today’s result',
   ready: n => n + ' puzzles, one attempt a day. The clock starts when you tap Start.',
   partial: (n, total) => n + ' of ' + total + ' answered. The clock of the current puzzle keeps running.',
@@ -90,6 +91,8 @@ const iconFile = (style, size) => style === 'plain' ? 'icon-' + size + '.png' : 
 let iconStyle = ICON_STYLES.includes(read('iconStyle', 'plain')) ? read('iconStyle', 'plain') : 'plain';
 function wearIcon() {
   for (const id of ['touchIcon', 'tabIcon']) document.getElementById(id).href = iconFile(iconStyle, 180);
+  // An iPhone may take the home screen icon from the manifest instead: each style has its own manifest.
+  document.getElementById('manifestLink').href = iconStyle === 'plain' ? 'manifest.webmanifest' : 'manifest-' + iconStyle + '.webmanifest';
 }
 function iconCard() {
   const grid = el('div', undefined, 'styles');
@@ -101,7 +104,7 @@ function iconCard() {
     grid.append(b);
   });
   const card = el('div', undefined, 'card stack');
-  card.append(el('b', T.iconStyle), grid, el('p', T.iconStyleNote, 'muted'));
+  card.append(el('b', T.iconStyle), grid, el('p', navigator.standalone ? T.iconStyleInstalled : T.iconStyleNote, 'muted'));
   return card;
 }
 wearIcon();

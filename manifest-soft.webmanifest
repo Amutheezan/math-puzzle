@@ -1,0 +1,21 @@
+{
+  "name": "Math Puzzle",
+  "short_name": "Math Puzzle",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101014",
+  "theme_color": "#101014",
+  "icons": [
+    {
+      "src": "icons/soft-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/soft-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
