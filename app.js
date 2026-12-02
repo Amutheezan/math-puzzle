@@ -174,7 +174,7 @@ function arrived() {
   if (open) resumeDaily();
 }
 // ---- account (sign-in key and password, see account.js) ----
-let accountCard = null, accountProblem = '', accountBusy = false, confirmDelete = false;
+let accountCard = null, accountProblem = '', accountBusy = false, confirmDelete = false, typedKey = '';
 function accountShow() {
   if (!accountCard) return;
   const parts = [el('b', T.account)];
@@ -191,6 +191,7 @@ function accountShow() {
   } else {
     const key = el('input'), pass = el('input');
     key.id = 'accKey'; key.autocomplete = 'username'; key.autocapitalize = 'none'; key.spellcheck = false; key.maxLength = 32;
+    key.value = typedKey; key.oninput = () => { typedKey = key.value; };
     pass.id = 'accPass'; pass.type = 'password'; pass.autocomplete = 'current-password'; pass.maxLength = 200;
     const kl = el('label', T.accountKey), pl = el('label', T.accountPassword);
     kl.htmlFor = key.id; pl.htmlFor = pass.id;
@@ -198,7 +199,7 @@ function accountShow() {
       accountBusy = true; accountProblem = ''; accountShow();
       const why = await (make ? Account.create(key.value, pass.value) : Account.check(key.value, pass.value));
       accountBusy = false; accountProblem = why ? T.accountError[why] : '';
-      if (!why) { try { await Account.sync(); } catch (e) {} home(); } else accountShow();
+      if (!why) { typedKey = ''; try { await Account.sync(); } catch (e) {} home(); } else accountShow();
     };
     const signIn = button(accountBusy ? T.accountWorking : T.accountSignIn, '', go(false)), create = button(T.accountCreate, '', go(true));
     signIn.disabled = create.disabled = accountBusy;
