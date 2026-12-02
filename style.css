@@ -23,6 +23,10 @@ button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px }
 .row { display: flex; gap: .75rem; justify-content: space-between; align-items: center }
 .clock { font-size: 1.75rem; font-variant-numeric: tabular-nums; white-space: nowrap }
 .stack { display: flex; flex-direction: column; gap: .5rem }
+.styles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem }
+button.style { display: flex; flex-direction: column; align-items: center; gap: .375rem; text-align: center; padding: .5rem .25rem; min-width: 0; font-size: .875rem }
+button.style img { border-radius: 25% }
+button.style[aria-pressed="true"] { border: 2px solid var(--brand); font-weight: 600 }
 .question { font-size: 1.15rem; white-space: pre-wrap; overflow-wrap: anywhere }
 
 /* The seasons (season.js sets the colours): a tinted page, a drifting picture and the challenges. */

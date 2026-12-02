@@ -7,6 +7,8 @@ const T = {
   app: 'Math Puzzle', loading: 'Loading…',
   noBank: 'The puzzles did not load. Connect to the internet once, then try again.', retry: 'Try again',
   install: 'To put Math Puzzle on your home screen: tap Share, then Add to Home Screen. Add it before you play: the icon keeps its own scores.',
+  iconStyle: 'Icon style', iconStyles: ['Plain', 'Detailed', 'Soft', 'Glass'],
+  iconStyleNote: 'Changes the icon of this page. For your home screen, choose the style first, then tap Share, then Add to Home Screen.',
   today: 'Today’s quiz', start: 'Start today’s quiz', resume: 'Resume today’s quiz', see: 'See today’s result',
   ready: n => n + ' puzzles, one attempt a day. The clock starts when you tap Start.',
   partial: (n, total) => n + ' of ' + total + ' answered. The clock of the current puzzle keeps running.',
@@ -71,6 +73,29 @@ function rank(score) { let r = 0; while (r + 1 < RANK_FLOOR.length && score >= R
 // ---- storage ----
 function read(key, otherwise) { try { const v = JSON.parse(localStorage.getItem('mp.' + key)); return v === null ? otherwise : v; } catch (e) { return otherwise; } }
 function write(key, value) { try { localStorage.setItem('mp.' + key, JSON.stringify(value)); return true; } catch (e) { return false; } }
+
+// ---- icon style ----
+// The icon of the page, and of the home screen when the app is added: one of four looks (the same as the PC apps').
+const ICON_STYLES = ['plain', 'detailed', 'soft', 'glass'];
+const iconFile = (style, size) => style === 'plain' ? 'icon-' + size + '.png' : 'icons/' + style + '-' + size + '.png';
+let iconStyle = ICON_STYLES.includes(read('iconStyle', 'plain')) ? read('iconStyle', 'plain') : 'plain';
+function wearIcon() {
+  for (const id of ['touchIcon', 'tabIcon']) document.getElementById(id).href = iconFile(iconStyle, 180);
+}
+function iconCard() {
+  const grid = el('div', undefined, 'styles');
+  ICON_STYLES.forEach((style, i) => {
+    const b = button('', 'style', () => { iconStyle = style; write('iconStyle', style); wearIcon(); home(); });
+    const img = el('img'); img.src = iconFile(style, 180); img.alt = ''; img.width = img.height = 48;
+    b.append(img, el('span', T.iconStyles[i]));
+    b.setAttribute('aria-pressed', String(style === iconStyle));
+    grid.append(b);
+  });
+  const card = el('div', undefined, 'card stack');
+  card.append(el('b', T.iconStyle), grid, el('p', T.iconStyleNote, 'muted'));
+  return card;
+}
+wearIcon();
 
 // ---- days ----
 const pad = n => String(n).padStart(2, '0');
@@ -215,7 +240,7 @@ function home() {
   const now = season();
   show(title(now), install, notice ? el('p', notice, 'card bad') : null, card, daily, el('p', T.rating + ratingText(0), 'muted'), Season.card(now),
     el('h2', T.practice), ...modes, button(T.test, '', startTest), past.length ? el('h2', T.history) : null, ...past,
-    syncCard, el('p', Sync.state() === 'off' || Sync.state() === 'out' ? T.privacy : T.privacySync, 'muted'));
+    iconCard(), syncCard, el('p', Sync.state() === 'off' || Sync.state() === 'out' ? T.privacy : T.privacySync, 'muted'));
   notice = '';
 }
 

@@ -1,7 +1,8 @@
 // Keeps a copy of the app on the phone, so it opens without a connection. Online it always takes the newest files.
 'use strict';
 const STORE = 'math-puzzle';
-const FILES = ['./', 'index.html', 'style.css', 'config.js', 'sync.js', 'season.js', 'app.js', 'bank.json', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'style.css', 'config.js', 'sync.js', 'season.js', 'app.js', 'bank.json', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png',
+  'icons/detailed-180.png', 'icons/detailed-512.png', 'icons/soft-180.png', 'icons/soft-512.png', 'icons/glass-180.png', 'icons/glass-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(STORE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
