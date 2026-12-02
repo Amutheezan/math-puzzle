@@ -23,6 +23,9 @@ button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px }
 .row { display: flex; gap: .75rem; justify-content: space-between; align-items: center }
 .clock { font-size: 1.75rem; font-variant-numeric: tabular-nums; white-space: nowrap }
 .stack { display: flex; flex-direction: column; gap: .5rem }
+.stack input { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: .75rem; padding: .625rem .75rem; min-height: 2.75rem; width: 100% }
+.stack input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px }
+.stack label { font-size: .875rem; color: var(--muted) }
 .styles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem }
 button.style { display: flex; flex-direction: column; align-items: center; gap: .375rem; text-align: center; padding: .5rem .25rem; min-width: 0; font-size: .875rem }
 button.style img { border-radius: 25% }

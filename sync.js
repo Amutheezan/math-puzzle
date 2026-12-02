@@ -125,5 +125,5 @@ const Sync = (() => {
     return running;
   }
 
-  return { state, signInUrl, arrive, signOut, now, merge, mergeDay, busy: () => !!running, lastAt: () => read('google.at', 0) };
+  return { state, signInUrl, arrive, signOut, now, merge, mergeDay, local, busy: () => !!running, lastAt: () => read('google.at', 0) };
 })();

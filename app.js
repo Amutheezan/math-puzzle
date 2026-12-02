@@ -36,6 +36,15 @@ const T = {
   syncExpired: 'Sync paused: Google asks you to sign in again.', syncedAt: time => 'Synced ' + time + '.', syncReady: 'Signed in.',
   syncFailed: 'Could not sync. Check the connection and try again; nothing is lost.', syncRefused: 'Google sign-in did not finish, or access to the app folder was not allowed. Sign in again and allow it.',
   checking: 'Checking your other devices…',
+  account: 'Account', accountOut: 'Sign in with a key and a password to keep your own progress on this phone, separate from other players.',
+  accountIn: key => 'Signed in as ' + key + '. Your progress is saved to this account.', accountKey: 'Sign-in key', accountPassword: 'Password',
+  accountSignIn: 'Sign in', accountCreate: 'Create account', accountLeave: 'Sign out', accountDelete: 'Delete account', accountWorking: 'Working…',
+  accountLeaveNote: 'Signing out clears the progress from this screen; it stays in the account.', accountSavedAt: time => 'Saved ' + time + '.',
+  accountDeleteAsk: 'Delete this account and all its progress? This cannot be undone.', accountDeleteYes: 'Yes, delete', accountDeleteNo: 'Cancel',
+  accountNote: 'The account lives in this browser only: it is a demo store, not a secure server. Do not reuse a password you use elsewhere.',
+  accountError: { badKey: 'The key needs 3 to 32 letters, digits, dots, dashes or underscores.', badPassword: 'The password needs at least 6 characters.',
+    taken: 'That key is already used on this phone. Pick another, or sign in.', unknown: 'No account with that key on this phone.', wrong: 'The password does not match.',
+    storage: 'The account could not be saved on this phone. Free some space or turn off private browsing.', unsupported: 'This browser cannot protect passwords. Open the app over https.' },
   keys: 'Keyboard: A to E picks an answer, Enter confirms, S skips, Esc leaves.'
 };
 
@@ -148,6 +157,7 @@ function practiceSet(mode) {
 // ---- Google sync ----
 let syncProblem = '';
 function sync() {
+  if (Account.signedIn()) Account.sync().then(changed => { if (changed) arrived(); accountShow(); }, () => {});
   if (Sync.state() !== 'ready') return Promise.resolve();
   const run = Sync.now().then(changed => { syncProblem = ''; if (changed) arrived(); }, () => { syncProblem = Sync.state() === 'ready' ? T.syncFailed : ''; }).then(syncShow);
   syncShow();
@@ -162,6 +172,40 @@ function arrived() {
   const open = !game.finished && !game.revealed && d.result[game.idx] >= 0;
   Object.assign(game, { result: d.result, seconds: d.seconds, at: d.at || game.at, startIdx: d.startIdx, start: d.start });
   if (open) resumeDaily();
+}
+// ---- account (sign-in key and password, see account.js) ----
+let accountCard = null, accountProblem = '', accountBusy = false, confirmDelete = false;
+function accountShow() {
+  if (!accountCard) return;
+  const parts = [el('b', T.account)];
+  if (Account.signedIn()) {
+    const at = Account.updated();
+    parts.push(el('p', T.accountIn(Account.current()), 'muted'), el('p', (at ? T.accountSavedAt(new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })) + ' ' : '') + T.accountLeaveNote, 'muted'));
+    if (confirmDelete) {
+      const note = el('p', T.accountDeleteAsk, 'bad'); note.setAttribute('role', 'alert');
+      parts.push(note, button(T.accountDeleteYes, '', () => { Account.remove(); confirmDelete = false; home(); }), button(T.accountDeleteNo, '', () => { confirmDelete = false; accountShow(); }));
+    } else {
+      parts.push(button(T.accountLeave, '', async () => { accountBusy = true; accountShow(); const ok = await Account.leave(); accountBusy = false; accountProblem = ok ? '' : T.accountError.storage; home(); }),
+        button(T.accountDelete, '', () => { confirmDelete = true; accountShow(); }));
+    }
+  } else {
+    const key = el('input'), pass = el('input');
+    key.id = 'accKey'; key.autocomplete = 'username'; key.autocapitalize = 'none'; key.spellcheck = false; key.maxLength = 32;
+    pass.id = 'accPass'; pass.type = 'password'; pass.autocomplete = 'current-password'; pass.maxLength = 200;
+    const kl = el('label', T.accountKey), pl = el('label', T.accountPassword);
+    kl.htmlFor = key.id; pl.htmlFor = pass.id;
+    const go = make => async () => {
+      accountBusy = true; accountProblem = ''; accountShow();
+      const why = await (make ? Account.create(key.value, pass.value) : Account.check(key.value, pass.value));
+      accountBusy = false; accountProblem = why ? T.accountError[why] : '';
+      if (!why) { try { await Account.sync(); } catch (e) {} home(); } else accountShow();
+    };
+    const signIn = button(accountBusy ? T.accountWorking : T.accountSignIn, '', go(false)), create = button(T.accountCreate, '', go(true));
+    signIn.disabled = create.disabled = accountBusy;
+    parts.push(el('p', T.accountOut, 'muted'), kl, key, pl, pass, accountProblem ? Object.assign(el('p', accountProblem, 'bad'), { role: 'alert' }) : null, signIn, create);
+  }
+  parts.push(el('p', T.accountNote, 'muted'));
+  accountCard.replaceChildren(...parts.filter(Boolean));
 }
 let syncCard = null;
 function syncShow() {
@@ -228,6 +272,8 @@ function home() {
   const install = navigator.standalone === false ? el('p', T.install, 'card') : null;
   syncCard = el('div', undefined, 'card stack');
   syncShow();
+  accountCard = el('div', undefined, 'card stack');
+  accountShow();
   const daily = button(done === 0 ? T.start : done < total ? T.resume : T.see, 'main', async () => {
     // another device may have answered already: look first, but never wait long
     if (Sync.state() === 'ready' && navigator.onLine) {
@@ -240,7 +286,7 @@ function home() {
   const now = season();
   show(title(now), install, notice ? el('p', notice, 'card bad') : null, card, daily, el('p', T.rating + ratingText(0), 'muted'), Season.card(now),
     el('h2', T.practice), ...modes, button(T.test, '', startTest), past.length ? el('h2', T.history) : null, ...past,
-    iconCard(), syncCard, el('p', Sync.state() === 'off' || Sync.state() === 'out' ? T.privacy : T.privacySync, 'muted'));
+    iconCard(), accountCard, syncCard, el('p', Sync.state() === 'off' || Sync.state() === 'out' ? T.privacy : T.privacySync, 'muted'));
   notice = '';
 }
 
